@@ -1,10 +1,12 @@
-# Claude Code Skills
+# Claude Skills
 
-Reusable [Claude Code](https://claude.com/claude-code) slash commands for common development patterns.
+Reusable skills and slash commands for [Claude Code](https://claude.com/claude-code) and Claude.ai.
+
+Skills follow the [Anthropic Skills format](https://github.com/anthropics/skills) — each skill is a folder with a `SKILL.md` containing YAML frontmatter (name, description) and markdown instructions. They can auto-trigger based on context or be invoked manually as slash commands.
 
 ## Available Skills
 
-### `/security-audit` — Gemini Security Audit
+### `security-audit` — Gemini Security Audit
 
 Runs a security audit on your codebase using Google Gemini 2.5 Pro as an external auditor.
 
@@ -18,13 +20,13 @@ Runs a security audit on your codebase using Google Gemini 2.5 Pro as an externa
 
 ---
 
-### `/agent-friendly-landing` — Agent-Discoverable Landing Page
+### `agent-friendly-landing` — Agent-Discoverable Landing Page
 
 Makes your landing page consumable by AI agents via HTTP content negotiation (`Accept: text/markdown`).
 
 **How it works:** Claude creates a markdown version of your landing page optimized for agents (facts, not marketing), adds content negotiation middleware, and sets up discovery headers (`Link: rel="alternate"`).
 
-**Use when:** You have a developer-facing product and want AI agents to be able to discover and understand your API/service programmatically.
+**Use when:** You have a developer-facing product and want AI agents to discover and understand your API/service programmatically.
 
 **Requires:** Nothing external. Works with Astro, Next.js, Cloudflare Workers, or any framework with middleware support.
 
@@ -32,42 +34,69 @@ Makes your landing page consumable by AI agents via HTTP content negotiation (`A
 
 ---
 
+## Repository Structure
+
+```
+skills/
+  security-audit/
+    SKILL.md              # Anthropic Skills format (auto-trigger + full instructions)
+  agent-friendly-landing/
+    SKILL.md
+commands/                 # Symlinks for slash command compatibility
+  security-audit.md       -> ../skills/security-audit/SKILL.md
+  agent-friendly-landing.md -> ../skills/agent-friendly-landing/SKILL.md
+```
+
 ## Installation
 
-### From another Claude Code session (via `gh`)
+### As slash commands (manual invocation via `/command-name`)
+
+**From another Claude Code session (via `gh`):**
 
 ```bash
-# Browse this README first
+# 1. Browse the catalog
 gh api repos/agraciag/claude-skills/readme --jq .content | base64 -d
 
-# Install a specific skill
-mkdir -p .claude/commands
-gh api repos/agraciag/claude-skills/contents/commands/security-audit.md --jq .content | base64 -d > .claude/commands/security-audit.md
+# 2. Read a specific skill before installing
+gh api repos/agraciag/claude-skills/contents/skills/security-audit/SKILL.md --jq .content | base64 -d
 
-# Install all skills
-for f in $(gh api repos/agraciag/claude-skills/contents/commands --jq '.[].name'); do
-  gh api "repos/agraciag/claude-skills/contents/commands/$f" --jq .content | base64 -d > ".claude/commands/$f"
+# 3. Install a specific skill as slash command
+mkdir -p .claude/commands
+gh api repos/agraciag/claude-skills/contents/skills/security-audit/SKILL.md --jq .content | base64 -d > .claude/commands/security-audit.md
+
+# 4. Install all skills as slash commands
+for dir in $(gh api repos/agraciag/claude-skills/contents/skills --jq '.[].name'); do
+  gh api "repos/agraciag/claude-skills/contents/skills/$dir/SKILL.md" --jq .content | base64 -d > ".claude/commands/$dir.md"
 done
 ```
 
-### Manual
+**Manual:**
 
 ```bash
 git clone https://github.com/agraciag/claude-skills.git
-cp claude-skills/commands/security-audit.md .claude/commands/
+cp claude-skills/skills/security-audit/SKILL.md .claude/commands/security-audit.md
 ```
 
-### Global (available in all projects)
+**Global (all projects):**
 
 ```bash
-cp commands/*.md ~/.claude/commands/
+cp claude-skills/skills/*/SKILL.md ~/.claude/commands/  # rename as needed
 ```
 
-After installing, invoke with `/command-name` in any Claude Code session.
+### As auto-triggering skills
+
+Copy the skill folder into your project or global skills directory. Claude will auto-trigger the skill based on the `description` in the YAML frontmatter when the context matches.
+
+```bash
+cp -r claude-skills/skills/security-audit ~/.claude/skills/
+```
 
 ## How it works
 
-Claude Code loads `.md` files from `.claude/commands/` (project) or `~/.claude/commands/` (global) as slash commands. Each file contains structured instructions that Claude follows when you invoke the command.
+- **Skills** (`SKILL.md` with YAML frontmatter) can auto-trigger when Claude detects a matching context based on the `description` field. They live in `skills/<name>/SKILL.md` and can include bundled resources (`scripts/`, `references/`, `assets/`).
+- **Slash commands** (`.claude/commands/*.md`) are invoked manually with `/command-name`. The `commands/` directory contains symlinks to the `SKILL.md` files for backward compatibility.
+
+Both formats use the same markdown instructions — the only difference is the YAML frontmatter and folder structure that enable auto-triggering.
 
 ## License
 
