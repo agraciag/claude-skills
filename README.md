@@ -34,6 +34,20 @@ Makes your landing page consumable by AI agents via HTTP content negotiation (`A
 
 ---
 
+### `agent-discoverability` — Five-Layer Discoverability Playbook
+
+Strategic, conceptual umbrella skill for making a product discoverable, understandable, and usable by AI agents end-to-end. Covers Discovery, Comprehension, Integration, Distribution, and Measurement.
+
+**How it works:** Claude audits the current state of your product across all five layers, scores gaps by impact and effort, and produces an action plan as a layered TODO. Complementary to `agent-friendly-landing` (which ships one specific layer); this one decides *what to ship across the whole surface*.
+
+**Use when:** You're planning or auditing a product's overall posture toward AI/LLM/agent traffic — not just implementing one tactic. Good triggers: "make my product agent-friendly", "why don't LLMs know about us", "audit our discoverability", "we're preparing for an agent-driven launch".
+
+**Requires:** Nothing external. Read-mostly skill — outputs documents, not code.
+
+**Output:** Audit doc (per-layer current state + gaps), prioritized action plan, and a recurring-measurement habit.
+
+---
+
 ## Repository Structure
 
 ```
@@ -42,9 +56,12 @@ skills/
     SKILL.md              # Anthropic Skills format (auto-trigger + full instructions)
   agent-friendly-landing/
     SKILL.md
+  agent-discoverability/
+    SKILL.md
 commands/                 # Symlinks for slash command compatibility
   security-audit.md       -> ../skills/security-audit/SKILL.md
   agent-friendly-landing.md -> ../skills/agent-friendly-landing/SKILL.md
+  agent-discoverability.md  -> ../skills/agent-discoverability/SKILL.md
 ```
 
 ## Installation
